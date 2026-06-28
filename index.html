@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noob Calculator</title>
+  <style>
+    :root {
+      --bg1: #000000;
+      --bg2: #000000;
+      --card: rgba(119, 116, 116, 0.242);
+      --card-2: rgb(241, 0, 0);
+      --text: #f8fafc;
+      --muted: #538992;
+      --accent: #7bf838;
+      --accent-2: #5fa45d;
+      --danger: #502d33;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      --radius: 28px;
+    }* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(184, 223, 243, 0.171), transparent 30%),
+    radial-gradient(circle at top right, rgba(167, 139, 250, 0.20), transparent 28%),
+    linear-gradient(135deg, var(--bg1), var(--bg2));
+  padding: 20px;
+}
+
+.app {
+  width: min(420px, 100%);
+  background: linear-gradient(180deg, rgba(36, 33, 33, 0.796), rgba(116, 104, 104, 0.281));
+  border: 1px solid rgba(244, 244, 244, 0.986);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.topbar {
+  padding: 18px 20px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.16);
+  background: linear-gradient(90deg, rgb(9, 7, 7), rgb(0, 0, 0));
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: 0.4px;
+}
+
+.brand p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #0c0303;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgb(250, 244, 244);
+  border: 1px solid rgb(255, 255, 255);
+  min-width: 98px;
+  text-align: center;
+}
+
+.display {
+  padding: 18px 20px 8px;
+}
+
+.history {
+  min-height: 24px;
+  color: rgb(0, 0, 0);
+  font-size: 0.9rem;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result {
+  margin-top: 8px;
+  min-height: 64px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  font-size: clamp(2rem, 7vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  overflow: hidden;
+  word-break: break-all;
+  text-align: right;
+  line-height: 1.1;
+}
+
+.buttons {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  background: linear-gradient(180deg, rgb(0, 0, 0), rgb(0, 0, 0));
+}
+
+button {
+  border: 0;
+  border-radius: 18px;
+  height: 64px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--card);
+  box-shadow: inset 0 1px 0 rgb(251, 245, 245);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+  user-select: none;
+}
+
+button:hover { transform: translateY(-1px); }
+button:active { transform: translateY(1px) scale(0.99); }
+
+.op { background: linear-gradient(180deg, rgba(0, 169, 241, 0.86), rgba(0, 0, 0, 0.411)); }
+.accent { background: linear-gradient(180deg, rgb(42, 149, 51), rgba(0, 0, 0, 0.93)); }
+.danger { background: linear-gradient(180deg, rgba(251,113,133,0.38), rgba(0, 0, 0, 0.808)); }
+.wide { grid-column: span 2; }
+
+.footer {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.about {
+  background: var(--card-2);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 22px;
+  padding: 14px 16px;
+}
+
+.about h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.about p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.minirow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.10);
+  color: #e2e8f0;
+  font-size: 0.82rem;
+}
+
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Noob Calculator</h1>
+        <p>Fast • Math • Real-time</p>
+      </div>
+      <div class="clock" id="clock">00:00:00</div>
+    </div><section class="display">
+  <div class="history" id="history">Ready</div>
+  <div class="result" id="result">0</div>
+</section>
+
+<section class="buttons">
+  <button class="danger" data-action="clear">AC</button>
+  <button class="danger" data-action="delete">DEL</button>
+  <button class="op" data-value="%">%</button>
+  <button class="op" data-value="/">÷</button>
+
+  <button data-value="7">7</button>
+  <button data-value="8">8</button>
+  <button data-value="9">9</button>
+  <button class="op" data-value="*">×</button>
+
+  <button data-value="4">4</button>
+  <button data-value="5">5</button>
+  <button data-value="6">6</button>
+  <button class="op" data-value="-">−</button>
+
+  <button data-value="1">1</button>
+  <button data-value="2">2</button>
+  <button data-value="3">3</button>
+  <button class="op" data-value="+">+</button>
+
+  <button class="wide" data-value="0">0</button>
+  <button data-value=".">.</button>
+  <button class="accent" data-action="equals">=</button>
+</section>
+
+
+
+  </main>  <script>
+    const clockEl = document.getElementById('clock');
+    const historyEl = document.getElementById('history');
+    const resultEl = document.getElementById('result');
+    const buttons = document.querySelectorAll('button');
+
+    let expression = '';
+    let current = '0';
+    let justCalculated = false;
+
+    function updateClock() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+
+    function render() {
+      resultEl.textContent = current || '0';
+      historyEl.textContent = expression || 'Ready';
+    }
+
+    function appendValue(value) {
+      if (justCalculated && /[0-9.]/.test(value)) {
+        expression = '';
+        current = '0';
+        justCalculated = false;
+      }
+
+      const last = expression.slice(-1);
+      const operators = ['+', '-', '*', '/', '%'];
+
+      if (value === '.') {
+        const parts = expression.split(/[^0-9.]/);
+        if (parts[parts.length - 1].includes('.')) return;
+        if (!/[0-9]$/.test(expression)) expression += '0';
+      }
+
+      if (operators.includes(value) && operators.includes(last)) {
+        expression = expression.slice(0, -1) + value;
+      } else {
+        expression += value;
+      }
+
+      current = expression;
+      render();
+    }
+
+    function clearAll() {
+      expression = '';
+      current = '0';
+      justCalculated = false;
+      render();
+    }
+
+    function deleteLast() {
+      if (justCalculated) {
+        clearAll();
+        return;
+      }
+      expression = expression.slice(0, -1);
+      current = expression || '0';
+      render();
+    }
+
+    function calculate() {
+      try {
+        if (!expression) return;
+        const safe = expression.replace(/×/g, '*').replace(/÷/g, '/');
+        const value = Function('return ' + safe)();
+        if (!Number.isFinite(value)) throw new Error('Invalid');
+        historyEl.textContent = expression + ' =';
+        current = String(parseFloat(value.toFixed(10)));
+        expression = current;
+        justCalculated = true;
+        render();
+      } catch {
+        historyEl.textContent = 'Error';
+        current = '0';
+        expression = '';
+        justCalculated = false;
+        render();
+      }
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        const value = btn.dataset.value;
+
+        if (action === 'clear') clearAll();
+        else if (action === 'delete') deleteLast();
+        else if (action === 'equals') calculate();
+        else if (value) appendValue(value);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const allowed = '0123456789+-*/%.'.split('');
+      if (allowed.includes(e.key)) appendValue(e.key);
+      if (e.key === 'Enter') calculate();
+      if (e.key === 'Backspace') deleteLast();
+      if (e.key === 'Escape') clearAll();
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    render();
+  </script></body>
+</html>
